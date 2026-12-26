@@ -244,9 +244,13 @@ def run_queue(queue_path: Path, dry_run: bool = False) -> None:
         raise ValueError("Queue JSON must be a non-empty list of post objects.")
 
     for idx, item in enumerate(items, start=1):
+        account = item.get("account", "bw")
+        if item.get("enabled", True) is False:
+            print(f"\n[{idx}/{len(items)}] Skipping disabled Instagram queue item (account={account}).")
+            continue
         print(f"\n[{idx}/{len(items)}] Processing Instagram queue item...")
         publish_instagram_post(
-            account=item.get("account", "bw"),
+            account=account,
             image_url=item.get("image_url", ""),
             caption=item.get("caption", ""),
             hashtags=item.get("hashtags"),
